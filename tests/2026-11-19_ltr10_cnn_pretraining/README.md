@@ -1,1 +1,0 @@
-../../script/2026-11-19_ltr10_cnn_pretraining/README.md

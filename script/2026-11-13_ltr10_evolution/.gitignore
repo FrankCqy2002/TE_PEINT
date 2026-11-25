@@ -1,7 +1,0 @@
-__pycache__/
-.pytest_cache/
-wandb/
-model/checkpoints/
-.env
-*.netrc
-.venv-borzoi/
