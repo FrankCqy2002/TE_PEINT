@@ -1,0 +1,6 @@
+# Install alongside the repository's existing PyTorch environment.
+wandb>=0.19,<1
+PyYAML>=6,<7
+pytest>=8,<10
+h5py>=3,<4
+# Existing repository dependencies: torch, numpy, scipy, biopython, pysam.

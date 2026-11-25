@@ -1,0 +1,25 @@
+schema: source_only_matched_native_spacing_comparisons_v1
+status: exploratory_comparison_not_gap_survival
+base_settings: tests/2026-11-22_p53_tead_source_distance/config/pilot.yaml
+selection: tests/2026-11-22_p53_tead_spacing_comparison/results/source_manifest.jsonl
+output: tests/2026-11-22_p53_tead_spacing_comparison/results
+focal: {feature: U00832, model: TEAD1.H14CORE.2.S.C, spacing: [80, 85], relative_orientation: direct, threshold: 0}
+comparisons:
+  primary_same_motif: native_TEAD19_plus63_same_source_same_p53_nonoverlapping
+  primary_other_partner: U01579_ZN516_direct_plus198_to204_same_source_same_p53
+  diagnostic: U00833_TEAD19_plus89_to93_shares10bases_with_focal
+  known_biologically_neutral: false
+reference: original_source_itself_no_observed_paired_target
+source_edits: false
+readout:
+  primary: increase_from_lowest_distance_in_original_motif_word_bits_per_base
+  advantage_sign: control_loss_increase_minus_focal_loss_increase
+  positive_advantage: focal_original_DNA_letters_keep_more_model_support
+  secondary: local_PWM_support_compared_only_within_same_PWM
+  gap_retention_probability: false
+inference: {precision: float64, attention_backend: math, maximum_wall_seconds: 1800}
+analysis:
+  sampling: all_eligible_sources_in_two_defined_cohorts_not_selected_on_predictions
+  aggregation: mean_within_related_source_group_then_equal_group_mean
+  bootstrap_groups: 5000
+  seed: 17

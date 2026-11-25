@@ -1,0 +1,71 @@
+version: ltr10-primate-terminal-v1
+review_date: '2026-11-13'
+annotation_library: Dfam API family versions; historical UCSC library releases not
+  recorded
+search_sha256: de1dddd98812efc12dd9040d71347af72a93f277898b009d3dd09e588a942d93
+policy: Explicitly reviewed primate ERV1 terminal LTR models; no prefix expansion;
+  internal proviruses excluded
+members:
+- name: LTR10A
+  accession: DF000000390
+  version: 4
+  repClass: LTR
+  repFamily: ERV1
+  component: terminal_LTR
+  consensus: LTR10A.fa
+- name: LTR10B
+  accession: DF000000391
+  version: 4
+  repClass: LTR
+  repFamily: ERV1
+  component: terminal_LTR
+  consensus: LTR10B.fa
+- name: LTR10B1
+  accession: DF000000392
+  version: 4
+  repClass: LTR
+  repFamily: ERV1
+  component: terminal_LTR
+  consensus: LTR10B1.fa
+- name: LTR10B2
+  accession: DF000000393
+  version: 4
+  repClass: LTR
+  repFamily: ERV1
+  component: terminal_LTR
+  consensus: LTR10B2.fa
+- name: LTR10C
+  accession: DF000000394
+  version: 4
+  repClass: LTR
+  repFamily: ERV1
+  component: terminal_LTR
+  consensus: LTR10C.fa
+- name: LTR10D
+  accession: DF000000395
+  version: 4
+  repClass: LTR
+  repFamily: ERV1
+  component: terminal_LTR
+  consensus: LTR10D.fa
+- name: LTR10E
+  accession: DF000000396
+  version: 4
+  repClass: LTR
+  repFamily: ERV1
+  component: terminal_LTR
+  consensus: LTR10E.fa
+- name: LTR10F
+  accession: DF000000397
+  version: 4
+  repClass: LTR
+  repFamily: ERV1
+  component: terminal_LTR
+  consensus: LTR10F.fa
+- name: LTR10G
+  accession: DF000000398
+  version: 4
+  repClass: LTR
+  repFamily: ERV1
+  component: terminal_LTR
+  consensus: LTR10G.fa

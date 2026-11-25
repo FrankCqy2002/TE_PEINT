@@ -1,0 +1,12 @@
+# Credentials are deliberately absent. Authenticate with `wandb login` in a terminal.
+# Project, entity, server and online mode inherit the global user settings.
+wandb:
+  mode: null
+  project: null
+  entity: null
+  group: ltr10-heldout-loci-v2
+  base_url: null
+  require_online: true
+  init_timeout_seconds: 45
+  upload_sequences: false
+  upload_checkpoints: false

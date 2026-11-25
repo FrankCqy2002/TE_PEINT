@@ -1,0 +1,7 @@
+factorization: tests/2026-11-18_p53_cpm3_in3_factorization
+core: src/motif_grammar/spacing/2026-11-22_renormalized_mask_smoothing
+te_support: src/motif_grammar/spacing/2026-11-22_renormalized_te_support
+historical_features: src/te_evolution/ltr10c_evolution/config/frozen_grammar/features.tsv
+# Exact names from the existing evolution curation; LTR108 is unrelated.
+ltr10_subfamilies: [LTR10A, LTR10B, LTR10B1, LTR10B2, LTR10C, LTR10D, LTR10E, LTR10F, LTR10G]
+alpha: 0.05

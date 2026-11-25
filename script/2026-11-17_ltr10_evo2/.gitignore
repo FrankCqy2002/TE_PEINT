@@ -1,0 +1,5 @@
+# Local runtime downloads and generated weights; recipes remain versionable.
+.cache/
+.python/
+.venv/
+model/checkpoints/

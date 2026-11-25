@@ -1,0 +1,39 @@
+schema_version: annotation_segments_v1
+sources: data/ltr10_evolution/raw/nine_species_v3
+output: data/ltr10_evolution/processed/2026-11-14_annotation_min200
+previous: data/ltr10_evolution/processed/2026-11-14_v3
+workers: 4
+minimum_length: 200
+context_bases: 512
+members: [LTR10A, LTR10B, LTR10B1, LTR10B2, LTR10C, LTR10D, LTR10E, LTR10F, LTR10G]
+assemblies:
+  hg38: homo_sapiens
+  panTro6: pan_troglodytes
+  panPan2: pan_paniscus
+  gorGor4: gorilla_gorilla
+  ponAbe3: pongo_abelii
+  nomLeu3: nomascus_leucogenys
+  rheMac10: macaca_mulatta
+  macFas5: macaca_fascicularis
+  chlSab2: chlorocebus_sabaeus
+policy:
+  sequence_unit: original_annotated_interval
+  subfamily_role: metadata_only
+  require_orthology: false
+  require_consensus_coverage: false
+  require_supported_termini: false
+  require_native_context: false
+  merge_fragments: false
+  extend_boundaries: false
+  exclude_alternative_contigs: false
+  exclude_unknown_bases: false
+  collapse_exact_duplicate_intervals: true
+  collapse_identical_sequences_at_different_loci: false
+training_contract:
+  target_unit: annotated_segment
+  eos_meaning: end_of_observed_annotation_segment_not_verified_biological_repeat_end
+  unknown_bases: preserve_positions_use_unknown_input_and_mask_unknown_target_loss
+  split_policy: group_related_loci_duplicates_overlaps_and_alternate_haplotypes_before_pairs
+  tree_policy: joint_LTR10_alignment_without_subfamily_constraints
+  pair_policy: require_sequence_overlap_and_supported_distance_not_matching_subfamily_names
+  status: curated_dataset_only_new_splits_pairs_and_model_integration_not_run

@@ -1,0 +1,54 @@
+schema: p53_aggregate_exploratory_pilot_v1
+status: exploratory_before_user_selects_final_analysis
+model_config: tests/2026-11-19_ltr10_cnn_pretraining/config/workflow.yaml
+pretraining_checkpoint: tests/2026-11-19_ltr10_cnn_pretraining/results/convergence/pretraining/best.pt
+evolution_checkpoint: tests/2026-11-19_ltr10_cnn_pretraining/results/convergence/evolution/best.pt
+selection: tests/2026-11-22_p53_aggregation_pilot/results/selected_pairs.jsonl
+output: tests/2026-11-22_p53_aggregation_pilot/results/maps
+panel:
+  unordered_pairs: 24
+  directions_per_pair: 2
+  sampling: six_random_pairs_from_each_of_four_equal_count_distance_strata
+  seed: 17
+  existing_p53_model: P53.H14CORE.0.P.B
+  p53_threshold_strictly_greater_than: 1.01961
+  corresponding_anchor: identical_21_alignment_columns_and_strand
+  minimum_distance: positive
+  no_selection_on_model_output: true
+inference:
+  device: cuda
+  batch_size: 16
+  precision: float64
+  attention_backend: math
+  allow_tf32: false
+  cpu_threads: 4
+  seed: 17
+  random_source_masking: false
+  fixed_target_prefixes: true
+  fixed_observed_tree_distance: true
+  probability_vocabulary: [A, C, G, T, END]
+  sensitivity: mean_of_three_L2_probability_differences
+  signed_support: mean_log2_observed_target_probability_original_minus_mutated
+checks:
+  maximum_probability_difference_batch_vs_single: 0.00000001
+  maximum_log_probability_difference_batch_vs_single: 0.0000001
+  repeated_reference_probability_tolerance: 0.00000001
+  padding_invariance_probability_tolerance: 0.00000001
+  future_target_invariance_probability_tolerance: 0.00000001
+aggregation:
+  physical_coordinates: signed_bp_from_corresponding_p53_center
+  within_pair: equal_two_directions_only_where_both_have_observed_coverage
+  between_pairs: equal_weight_per_available_unordered_pair
+  missing_positions: missing_not_zero
+  primary_map: raw_L2_sensitivity
+  background_diagnostic: p53_mean_minus_nonp53_row_median
+  background_is_matched_control: false
+  partner_spacing_bin_bp: 10
+  partner_models: separate_frozen_TEAD1_models
+  uncertainty: show_pair_counts_and_individual_values_no_significance_claim
+  distance_strata: same_four_used_for_panel_selection
+scope:
+  model_training: false
+  final_test_protocol_selected: false
+  confirmatory_analysis: false
+  natural_selection_or_retention_probability: false

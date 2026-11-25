@@ -1,0 +1,32 @@
+schema: p53_categorical_jacobian_pilot_v1
+model_config: tests/2026-11-19_ltr10_cnn_pretraining/config/workflow.yaml
+pretraining_checkpoint: tests/2026-11-19_ltr10_cnn_pretraining/results/convergence/pretraining/best.pt
+evolution_checkpoint: tests/2026-11-19_ltr10_cnn_pretraining/results/convergence/evolution/best.pt
+selection: tests/2026-11-20_p53_categorical_jacobian/results/selected_pairs.jsonl
+output: tests/2026-11-20_p53_categorical_jacobian/results
+inference:
+  device: cuda
+  batch_size: 16
+  precision: float64
+  attention_backend: math
+  allow_tf32: false
+  cpu_threads: 4
+  seed: 17
+  random_source_masking: false
+  fixed_target_prefixes: true
+  fixed_observed_tree_distance: true
+  mutate: all_three_alternative_DNA_bases_at_each_source_position
+  probability_vocabulary: [A, C, G, T, END]
+  sensitivity: mean_over_mutations_L2_difference_of_five_way_probabilities
+  signed_support: mean_over_mutations_log2_probability_original_minus_mutated_of_observed_target_base
+  terminal_END_row: separate
+checks:
+  maximum_probability_difference_batch_vs_single: 0.00000001
+  maximum_log_probability_difference_batch_vs_single: 0.0000001
+  repeated_reference_probability_tolerance: 0.00000001
+  padding_invariance_probability_tolerance: 0.00000001
+  future_target_invariance_probability_tolerance: 0.00000001
+scope:
+  model_training: false
+  sequence_generation: false
+  calibrated_selection_or_retention_claim: false

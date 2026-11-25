@@ -1,0 +1,51 @@
+schema: source_only_p53_tead_distance_pilot_v1
+status: exploratory_not_final_analysis
+model_config: tests/2026-11-19_ltr10_cnn_pretraining/config/workflow.yaml
+pretraining_checkpoint: tests/2026-11-19_ltr10_cnn_pretraining/results/convergence/pretraining/best.pt
+evolution_checkpoint: tests/2026-11-19_ltr10_cnn_pretraining/results/convergence/evolution/best.pt
+motif_models: src/te_evolution/ltr10c_evolution/config/frozen_grammar/motif_models.json
+selection: tests/2026-11-22_p53_tead_source_distance/results/source_manifest.jsonl
+output: tests/2026-11-22_p53_tead_source_distance/results
+panel:
+  source_sequences: 24
+  per_fold: 8
+  seed: 17
+  p53_model: P53.H14CORE.0.P.B
+  tead_model: TEAD1.H14CORE.0.PSM.A
+  source_only_eligibility: true
+  preserve_original_model_source_crop: true
+  require_observed_paired_target: false
+distances:
+  values: [0.0018872799, 0.00568609525, 0.015437859, 0.04262823075, 0.11871146]
+  provenance: fixed_grid_from_prior_plan_5_25_50_75_95_percentiles_of_4542_eligible_positive_training_rows
+  calendar_time: false
+inference:
+  device: cuda
+  precision: float64
+  attention_backend: math
+  batch_size: 16
+  cpu_threads: 4
+  allow_tf32: false
+  seed: 17
+  maximum_wall_seconds: 1800
+  source_encoding_cache: per_variant_batch_reused_across_all_distances
+  decoder_reference: original_unmodified_source_prefix
+  truncate_reference_after_last_scored_tead_position: true
+  random_masking: false
+  generation: false
+controls:
+  p53: all_63_single_DNA_substitutions
+  p53_weakening_definition: negative_change_in_frozen_p53_PWM_score
+  control_window: mirror_p53_21bp_footprint_across_TEAD_center_if_in_bounds_and_no_motif_overlap
+  control_substitutions: all_three_alternatives_at_every_control_position
+  keep_original_decoder_reference_under_all_source_substitutions: true
+scores:
+  primary: sum_of_TEAD_PWM_weights_times_four_base_probabilities_conditional_on_next_token_being_DNA
+  secondary: observed_original_TEAD_word_bits_per_base_using_original_five_way_probabilities
+  end: report_mean_and_max_END_probability_separately
+  full_motif_survival_probability: false
+checks:
+  maximum_probability_difference: 0.00000001
+  maximum_score_difference: 0.0000001
+  direct_reference_and_representative_mutants_per_source: true
+  all_data_model_and_source_hashes: true

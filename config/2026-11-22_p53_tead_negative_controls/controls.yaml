@@ -1,0 +1,27 @@
+schema: matched_p53_negative_tead_intact_self_reference_v1
+status: exploratory_negative_control
+base_settings: tests/2026-11-22_p53_tead_source_distance/config/pilot.yaml
+source_pilot: tests/2026-11-22_p53_tead_source_distance
+selection: tests/2026-11-22_p53_tead_negative_controls/results/control_manifest.jsonl
+output: tests/2026-11-22_p53_tead_negative_controls/results
+seed: 17
+conditions:
+  primary_negative: no_frozen_p53_motif_match_anywhere_in_source
+  partner: identical_original_TEAD_word_and_primary_TEAD_hit_set
+  perturbation: swap_two_different_bases_within_original_p53_footprint
+  negative_replicates_per_source: 3
+  positive_edit_replicates_per_source: 3
+  edit_matching: same_unordered_nucleotide_pair_and_prefer_same_position_gap
+  preserve_length_and_nucleotide_counts: true
+reference:
+  rule: each_condition_uses_its_own_edited_source_as_decoder_reference
+  unlike_previous_source_only_perturbations: original_p53_is_not_retained_in_negative_reference
+inference:
+  precision: float64
+  attention_backend: math
+  batch_size: 16
+  maximum_wall_seconds: 600
+checks:
+  maximum_probability_difference: 0.00000001
+  verify_every_condition_against_uncached_full_forward_at_every_distance: true
+  verify_wild_type_against_saved_original_pilot: true

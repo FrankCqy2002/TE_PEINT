@@ -1,0 +1,131 @@
+LTR10 EVOLUTION MODEL — UPDATED PLAN AND CODEX IMPLEMENTATION PROMPT
+
+This version supersedes v2. Pool the LTR10 group, rather than all LTRs. Implement only the first benchmark: held-out evolutionary sequence prediction. The broader objective remains post-hoc discovery of evolutionary constraints, but that analysis is a later phase.
+
+CURRENT STATUS
+
+This is an implementation plan, not a completed benchmark. The planning workspace contains the PEINT reference material and previous prompts, but no TE training dataset, model implementation, or Borzoi checkpoint. Actual benchmark numbers must come from real runs. Synthetic fixtures may validate software correctness but cannot substitute for the requested biological benchmark.
+
+INSTRUCTION TO THE IMPLEMENTING CODEX
+
+Inspect the target repository, AGENTS.md, dependencies, compute, and available data. Implement and run the authorized workflow below using available inputs. Reuse existing code where appropriate. If a required real-data input is missing, complete the independent software work and smoke tests, then identify the exact missing path/input. Do not fabricate benchmark results. Keep heavy Borzoi extraction dependencies separate from the small PyTorch training environment where practical.
+
+1. SCOPE AND PRIMARY QUESTION
+
+Train shared neural parameters on terminal-repeat sequences belonging to the curated LTR10 group across the available 7–10 primate species. Include its named subfamilies using an explicit, versioned allowlist derived from the annotation library. Examples to inspect include LTR10A, LTR10C, and LTR10F; do not assume these are the complete group. A loose string-prefix match is insufficient to establish membership. Exclude unrelated LTR groups, ERV internal regions, and full proviruses from the sequence unit being modeled.
+
+Primary question: does additional training on related LTR10 subfamilies improve prediction of held-out LTR10C sequences?
+
+Keep LTR10C as the initial focal evaluation subfamily, so the comparison directly tests the proposed expansion from LTR10C-only to LTR10 training. The focal subfamily is configurable, but freeze it before looking at test results. Report pooled-model performance on the other represented LTR10 subfamilies as secondary results. Do not substitute an overall pooled improvement for improvement on the focal test set.
+
+Learn p_theta(y | x, d), where x and y are homologous observed TE copies and d is their tree-path genetic distance. These are related-sequence conditional predictions, not known ancestor–descendant transitions or calibrated fitness estimates.
+
+2. REQUIRED INPUTS AND PROVENANCE
+
+Accept unmasked genome FASTAs; RepeatMasker annotations or an equivalent normalized copy table; relevant consensus sequences/profile models; optional existing repeat-to-consensus alignments; an orthologous insertion-locus table; and, for Borzoi models, a checkpoint or verified cached early-convolution features. Accept an imported aligned sequence/tree dataset with equivalent provenance.
+
+Track copy ID, species, assembly, chromosome, zero-based half-open coordinates, TE strand, repName/repFamily/repClass, library release/accession, sequence component, orthology group, provirus/fragment IDs where available, boundary evidence, sequence hash, homology group, and exclusions. Preserve the original annotations even when proposing corrected boundaries or group assignments. Reject invalid coordinates and duplicate IDs.
+
+Audit counts of copies, independent insertion loci, species, lengths, variable sites, and indel-bearing examples. Do not infer adequate statistical power from raw pair counts. Missing orthology metadata is a material limitation for a cross-primate leakage-controlled benchmark; do not silently replace it with random sequence-row splitting.
+
+3. BOUNDARY REVIEW AND SEQUENCE REPRESENTATION
+
+Extract annotated copies plus configurable candidate flanks. Orient each sequence in the TE direction and realign against the appropriate LTR10 subfamily consensus/profile. If the assignment is ambiguous, compare plausible related models and retain the ambiguity. Record original/proposed boundaries and evidence. Distinguish annotation truncation, assembly uncertainty, and fragmentation from confident biological indels/truncations.
+
+Preserve real insertions, deletions, tandem repeats, and divergent termini. Do not fill missing sequence with consensus bases or force consensus length. Do not extend through an unrelated neighboring repeat. Fragment joins require compatible insertion evidence, orientation, genomic order, and consensus collinearity. Do not splice out unresolved nested insertions and create artificial adjacency.
+
+For this first benchmark, use confident whole-copy boundaries and fully observed target sequence. Flag/exclude ambiguous examples with reasons and report ascertainment bias. Defer a separate censored/window likelihood implementation. EOS means a verified end of the modeled observed copy, including a confidently established biological truncation. PAD and missing bases are not biological deletions.
+
+Maintain maps between genomic coordinates, ungapped observed sequence coordinates, and consensus/MSA coordinates. Tree inference uses a reliable homology alignment. Neural training uses the complete observed ungapped strings, retaining inserted sequence absent from the consensus. Sequence positions refer to actual nucleotide positions.
+
+4. HOMOLOGY, TREES, AND DISTANCE
+
+Share neural parameters across the included LTR10 subfamilies. Define valid evolutionary pairs using homology and alignment evidence rather than assuming that every pair of LTR10 annotations has a reliable evolutionary distance.
+
+Use a joint LTR10 alignment/tree only where coverage, collinearity, alignment quality, and phylogenetic evidence support it. Otherwise use separate reliable homology groups/trees while retaining shared neural training. For the initial clean comparison, same-subfamily pairs are sufficient. Cross-subfamily pairs require a documented quality criterion and a fixed policy applied before evaluation, not a requirement to make pooling work. Flag suspected mosaic/recombinant sequences.
+
+Use a DNA substitution model: a scalable FastTree GTR route or a supplied DNA tree, with IQ-TREE GTR+G4 available if appropriate to data size. Record versions, commands, rate approximations, and branch-length provenance. Do not equate FastTree CAT and GTR+G4. Treat gaps/unknowns as missing for substitution inference rather than a fifth nucleotide.
+
+Define d(x,y) = sum of the branch lengths on the path between the two copies, in expected substitutions per nucleotide. It is not calendar time, insertion age, mismatch percentage, or divergence from a consensus. Reject invalid/missing branch lengths; report identical/zero-distance cases and short-alignment uncertainty.
+
+All competing models must use identical distance labels for the same test pair. If full-data alignments/trees are used to assign distance labels or design splits, disclose this transductive preprocessing. This is evaluation conditional on an estimated d, not a prospective forecast with an independently known elapsed time. Fit learned preprocessing and comparison-model parameters on training data only where applicable. GTR does not capture CpG context dependence; stratify calibration accordingly rather than claiming it does.
+
+5. ONE FROZEN GROUPED SPLIT AND FIXED TEST PAIRS
+
+Create one approximately 80/10/10 train/validation/test split of insertion-locus groups, stratified by subfamily and species where possible. Group all orthologs of an insertion together. Group both terminal LTRs of the same provirus where known, and keep exact duplicate sequences together. Resolve conflicts through connected grouping and report effective sizes; do not violate these constraints to achieve exact percentages. Audit near-identical train/test neighbors and disclose remaining phylogenetic dependence.
+
+Split before constructing directed pairs, augmented sequences, or feature-derived training rows. All members of a pair belong to the same fold. Reverse directions remain together. Sample a bounded number of partners at near/intermediate genetic distances; do not enumerate all N-squared pairs. Balance subfamilies, species, and insertion groups. Track oversampling.
+
+Freeze validation/test pair manifests before model comparison. Primary test pairs have both source and target in held-out LTR10C. All four models score the identical x,y,d examples using identical sequence masks and EOS conventions. Include ortholog and paralog pairs where suitable, and report them separately. Treat the two directions of an unordered pair as correlated observations.
+
+Separate unseen-subfamily, clade-holdout, and species-holdout studies are deferred. This first benchmark measures new loci within represented LTR10 subfamilies and must be described that way.
+
+6. FOUR REQUIRED COMPARATORS
+
+M0: A simple DNA substitution-plus-indel conditional model fitted using training data, with appropriate group-specific parameters/regularization. Use a normalized pair-HMM or conditional transducer and a stable forward likelihood that sums over alignments. An alignment score or best-path score is not the same as log p(y|x,d). Document insertion/deletion termination and length assumptions, train its parameters without test targets, and test normalization on tiny sequences. Report GTR/CpG/indel-length limitations.
+
+M1: Small neural model trained only on the LTR10C training subset, including the frozen early Borzoi branch.
+
+M2: The same architecture trained on the pooled LTR10 training subset, including the same frozen early Borzoi branch.
+
+M3: Pooled LTR10 neural model with the Borzoi branch disabled, retaining the nucleotide path and the same small encoder/decoder dimensions.
+
+The primary comparison is M2 versus M1 on LTR10C test pairs. M2 versus M3 tests the incremental contribution of early Borzoi features. M0 provides an interpretable evolutionary baseline. Optional target-subfamily fine-tuning is deferred.
+
+7. SMALL NEURAL ARCHITECTURE AND EARLY BORZOI BRANCH
+
+Use PyTorch for the trainable model. Input at single-nucleotide resolution; predict A/C/G/T/EOS with necessary separate input specials. Use d_model=128, two encoder blocks, two causal decoder blocks, four attention heads, feed-forward width=512, dropout=0.1, relative positions/RoPE, cross-attention to the source, and a small distance embedding. Print actual trainable/frozen parameter counts; standard configurations must stay below 1.5 million trainable parameters. Keep the architecture fixed for the pooling comparison. Family IDs are metadata rather than required predictive inputs.
+
+Borzoi means a frozen EARLY CONVOLUTIONAL PREFIX. Inspect and pin the real implementation/checkpoint. Prefer a local feature map before heavy downsampling, initially stride 2–4. Record module, receptive field, stride, padding, coordinate phase, activation/pooling placement, and channel count. The original first pre-pooling convolution is linear; any new activation belongs to the adapter. A TensorFlow extraction environment and cached features are acceptable; a PyTorch conversion needs documented numerical validation.
+
+Feed source DNA with the native context margin required by that prefix. Crop/map features onto the TE source coordinates, project to the small hidden width, and combine through a gated residual branch. Exact spacing remains represented by the separate nucleotide path; interpolating pooled features does not recover lost detail. Freeze weights and normalization statistics and disable dropout. Only source features enter the encoder; no full-target bidirectional features may leak into the causal decoder.
+
+Cache with checkpoint/module/assembly/coordinates/strand/sequence/preprocessing hashes. Verify coordinate/strand mapping and reference-prefix feature agreement. Recompute features for altered sources. Report whether real checkpoint extraction was verified. Clearly labeled fixture features can test the interface but are not a Borzoi benchmark.
+
+Train on weighted conditional NLL with teacher forcing, causal masking, PAD ignored, and EOS only at trusted boundaries. Use AdamW with an initial configurable learning rate of 3e-4, gradient clipping, length bucketing, validation-based checkpoint selection, and three training seeds. Use the same tuning allowance and maximum processed-target-token budget for M1/M2; report actual tokens, optimizer steps, unique loci, parameter counts, and runtime so added data and compute are not conflated. Do not repeatedly retune on the final test set.
+
+8. FIRST BENCHMARK METRICS AND ANALYSIS
+
+Primary metric: conditional NLL in bits per observed target base on the fixed LTR10C test set. Define each pair score as [-log p(y,EOS|x,d)] / [ln(2) * observed target length], and report the corresponding total sequence log probability and EOS contribution. This normalization is a prediction metric, not fitness. Use a predeclared group-balanced aggregation and report the token-weighted summary separately.
+
+Define Delta = NLL(M1) - NLL(M2); positive values favor pooled LTR10 training. Report paired effect sizes and uncertainty across seeds and independent evaluation blocks. Use insertion-group/clade block resampling that preserves pair dependence, not independent pair-row bootstrap. Where pairs join different blocks, use an explicit dependence-aware scheme or a prespecified within-block evaluation subset and disclose exclusions. Do not choose blocks after seeing model outcomes.
+
+Secondary predictive diagnostics:
+- NLL by distance bin, subfamily, species, ortholog/paralog status, length, and indel burden.
+- Equal-subfamily and per-subfamily results for pooled models; do not hide negative transfer in a global mean.
+- Performance on pairs with verified indels, with separate reporting for confident variable-length and tandem-repeat regions.
+- Whether changing/shuffling d changes predictions coherently; use fixed diagnostic perturbations rather than additional large training sweeps.
+- Free-running samples at held-out x,d: substitution burden, target-length change, indel-length/position distributions, and termination/cap-hit behavior. Use multiple samples per condition and a fixed alignment procedure, flagging ambiguous alignments. Teacher-forced likelihood and free-running results are separate outputs.
+- Source-copy accuracy only as a secondary diagnostic; unchanged bases must not dominate the conclusion. A stochastic sample need not exactly reproduce an observed target.
+
+Prespecify a modest validation-selected generation budget. Output descriptive indel distributions; do not claim calibrated explicit indel-event probabilities unless they are actually estimated and validated. Boundary quality checks are required preprocessing/software checks, not a separate research benchmark in this phase.
+
+A supported pooling benefit requires a consistent favorable primary effect with uncertainty reported and no unexplained deterioration in indel diagnostics. Inconclusive or negative results are valid benchmark outcomes. Report whether M2 adds value over M0 and whether Borzoi helps relative to M3. Do not claim recovered regulatory grammar or natural selection from this benchmark.
+
+9. IMPLEMENTATION ORDER AND ACCEPTANCE
+
+A. Input audit and versioned LTR10 membership manifest.
+B. Boundary review and coordinate-preserving sequence extraction.
+C. Grouped split, alignments/trees, distance labels, and frozen pair manifests.
+D. Early Borzoi feature extraction/cache and small nucleotide model.
+E. Classical baseline and three neural configurations, software tests, CPU smoke run.
+F. Real training, fixed-test scoring, sampling diagnostics, and comparison report.
+
+Provide config-driven CLI stages such as prepare, split, tree, pairs, cache-features, train, and benchmark. Required outputs include data/split/pair manifests, exclusions, model/checkpoint hashes, seeds, parameter counts, per-pair scores, grouped metrics with uncertainty, learning curves or training traces, and generation diagnostics. Compare all models using one shared benchmark driver.
+
+Meaningful tests cover genomic/strand/consensus coordinate conversion; retention of true indels and uncertain-end exclusions; orthology/provirus/duplicate/reverse-pair split integrity; tree-path sums; causal/PAD/EOS behavior; frozen prefix weights/statistics; feature-coordinate mapping; parameter counts; and normalized baseline probabilities. A small synthetic conditional task verifies implementation, not biological performance.
+
+Finish with what was implemented, which real inputs/checkpoints were used, what was actually run, numerical results with uncertainty when available, limitations, and exact reproduction commands.
+
+DEFERRED UNTIL AFTER THIS BENCHMARK
+
+All-LTR training; motif/seqlet discovery; spacing scans; selection/constraint simulations; comparative constraint testing; MPRA/functional validation; unseen-family/species studies; specialized censored-window likelihoods; Borzoi fine-tuning; and pooled-to-subfamily adaptation. Do not implement these as acceptance requirements for this phase.
+
+REFERENCE IMPLEMENTATIONS
+
+PEINT: https://github.com/songlab-cal/peint
+Borzoi: https://github.com/calico/borzoi
+Borzoi architecture config: https://github.com/calico/borzoi/blob/main/examples/params_pred.json
+RepeatMasker: https://github.com/Dfam-consortium/RepeatMasker
+IQ-TREE DNA models: https://iqtree.github.io/doc/Substitution-Models
+FastTree: https://morgannprice.github.io/fasttree/

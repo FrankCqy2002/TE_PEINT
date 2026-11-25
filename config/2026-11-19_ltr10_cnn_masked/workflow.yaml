@@ -1,0 +1,74 @@
+# Prepared experiment, not an instruction to launch or resume training.
+schema_version: ltr10_cnn_masked_v1
+status: implementation_checks_only
+paths:
+  copies: data/ltr10_evolution/processed/2026-11-16_no_alt/copies.jsonl
+  split: data/ltr10_evolution/processed/2026-11-16_branch_split
+  results: tests/2026-11-19_ltr10_cnn_masked/results
+model:
+  cnn_channels: 128
+  first_kernel: 21
+  dilations: [2, 4, 8, 16, 32, 64, 128, 256]
+  convolution_kernel: 3
+  # A/C/G/T plus an explicit MASK channel. PAD has all five channels zero.
+  source_channels: 5
+  width: 256
+  decoder_layers: 2
+  heads: 8
+  feedforward_multiplier: 4
+  dropout: 0.1
+  added_source_transformers: 0
+  source_input: selected_observed_interval
+  target_input: selected_observed_interval
+  target_length_conditioning: false
+  source_region_indicator: false
+  pretrained_weights: null
+  frozen_parameters: false
+  distance_frequency_start: 1.0e-05
+  distance_frequency_stop: 0.25
+  # Preserve the existing scale, fitted using training rows only.
+  distance_reference_median: 0.015178321000000002
+masking:
+  source_probability: 0.15
+  replacement: explicit_mask_channel_for_every_selected_base
+  sample_fresh_each_training_batch: true
+  target_masking: false
+  validation_source_probability: 0.0
+  test_source_probability: 0.0
+loss:
+  target: mean_per_pair_CE_over_DNA_and_END
+  source: mean_per_pair_CE_over_masked_bases_only
+  source_reconstruction_weight: 1.0
+  # One shared linear head; source reconstruction uses its A/C/G/T rows.
+  shared_DNA_head: true
+training_proposal:
+  batch_size: 16
+  sampling: ordinary_shuffle_without_replacement
+  drop_last: false
+  learning_rate: 0.0003
+  weight_decay: 0.01
+  seed: 17
+  pilot_minutes_max: 25  # Leave margin below the user's 30-minute limit.
+  # Existing fixed-length baseline cannot supply a joint END likelihood.
+  checkpoint_selection_metric: clean_validation_joint_bpb
+  full_training_authorized: false
+  wandb_mode_required_before_training: online
+evaluation:
+  clean_source: true
+  primary_metric: joint_bpb
+  aggregation: total_joint_bits_divided_by_total_target_DNA_bases
+  balanced_aggregation: false
+  report_DNA_conditional_bits_per_base: false
+  report_DNA_five_way_bits_per_base: false
+  report_END_bits: false
+  report_joint_bits_per_base: true
+  independent_test_interval_epochs: 10
+  test_influences_training: false
+wandb:
+  # Resolve login, project, entity and endpoint from the user's global settings.
+  group: ltr10-2026-11-19-cnn-joint-baseline
+  init_timeout_seconds: 45
+scope:
+  generation: false
+  interactions_and_sequence_organization: false
+  biological_relevance: false

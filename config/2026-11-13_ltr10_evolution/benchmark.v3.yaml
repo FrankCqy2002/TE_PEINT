@@ -1,0 +1,130 @@
+schema_version: 3
+focal_subfamily: LTR10C
+paths:
+  legacy: data/raw/ltr10_primates
+  references: data/raw/references
+  processed: data/processed/2026-11-14_v3
+  membership: config/ltr10_membership.v1.yaml
+  boundary_reviews: data/raw/boundary_reviews.tsv
+  context_sequences: data/processed/2026-11-14_v3/source_contexts.json
+  borzoi_prefix: data/raw/borzoi/model0_best.h5
+  borzoi_verification: data/processed/2026-11-14_v3/convolution_verification.json
+  features: data/processed/2026-11-14_v3/features
+  checkpoints: model/checkpoints/v3
+  mafft: ../../data/software/mafft_ltr10/mafft-linux64/mafft.bat
+  iqtree: ../../data/software/iqtree-2.4.0-Linux-intel/bin/iqtree2
+  assemblies: data/raw/nine_species_v3
+  fasttree: ../../data/software/fasttree_ltr10/FastTree
+  results: results/v3
+  curated_models: data/raw/nine_species_v3/curated_library/models.yaml
+prepare:
+  candidate_flank: 32
+  min_length: 100
+  max_length: 3000
+  min_consensus_coverage: 0.9
+  min_consensus_identity: 0.65
+  ambiguous_score_margin: 0.02
+  require_reviewed_boundaries: true
+  require_orthology: false
+split:
+  seed: 20261114
+  fractions:
+  - 0.8
+  - 0.1
+  - 0.1
+  near_identity_threshold: 0.98
+  context_margin: 512
+  evaluation_groups_per_block: 8
+tree:
+  method: fasttree
+  model: GTR+CAT20 with Gamma20 branch rescaling
+  threads: 6
+  seed: 20261114
+  min_sequences: 4
+  min_aligned_bases: 200
+  min_pair_coverage: 0.6
+  min_pair_identity: 0.65
+  transductive_distance_labels: true
+  min_column_occupancy: 0.2
+pairs:
+  seed: 20261114
+  partners_per_source: 4
+  max_distance: 0.5
+  distance_bins:
+  - 0.0
+  - 0.02
+  - 0.1
+  - 0.5
+  same_subfamily_only: true
+  evaluation_within_insertion_block_only: false
+  within_prespecified_evaluation_bundle: true
+model:
+  d_model: 128
+  encoder_layers: 2
+  decoder_layers: 2
+  heads: 4
+  feedforward: 512
+  dropout: 0.1
+  feature_channels: 3712
+  max_trainable_parameters: 1500000
+train:
+  seeds:
+  - 17
+  - 29
+  - 43
+  learning_rate: 0.0003
+  weight_decay: 0.01
+  clip_norm: 1.0
+  batch_size: 4
+  target_token_budget: 2000000
+  cpu_threads: 6
+  device: auto
+  bucket_size: 128
+  pilot_steps: 12
+  pilot_max_pairs: 36
+  aggregation: equal_subfamily_then_insertion_group_then_pair
+  validation_interval_tokens: 200000
+  feature_cache_memory_entries: 32
+benchmark:
+  bootstrap_replicates: 1000
+  bootstrap_seed: 20261114
+  generation_source_limit: 12
+  samples_per_condition: 3
+  generation_max_length: 1500
+  generation_temperature: 1.0
+  generation_seed: 709
+  distance_perturbations:
+  - 0.0
+  - 0.5
+  - 2.0
+  primary: M1_minus_M2_bits_per_target_base
+curation:
+  assemblies:
+  - hg38
+  - panTro6
+  - panPan2
+  - gorGor4
+  - ponAbe3
+  - nomLeu3
+  - rheMac10
+  - macFas5
+  - chlSab2
+  workers: 4
+  discovery_min_alignment: 100
+  boundary_search_flank: 256
+  native_flank: 512
+  min_length: 200
+  max_length: 3000
+  min_aligned_bases: 200
+  min_identity: 0.65
+  assignment_margin: 0.02
+  terminal_tolerance: 5
+  anchor_min_bases: 18
+  anchor_min_identity: 0.65
+  boundary_sensitivity_bp: 5
+  neighbor_overlap_tolerance: 20
+  fragment_max_gap: 1000
+borzoi:
+  kind: frozen_full_convolutional_tower
+  verification: results/convolution_revision/verification.json
+  native_flank_bp: 512

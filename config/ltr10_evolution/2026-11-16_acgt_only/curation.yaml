@@ -1,0 +1,11 @@
+schema_version: ltr10_acgt_only_v1
+input: data/ltr10_evolution/processed/2026-11-14_annotation_min200
+output: data/ltr10_evolution/processed/2026-11-16_acgt_only
+policy:
+  allowed_bases: ACGT
+  exclude_entire_record_with_unknown_base: true
+  minimum_length: 200
+  retain_alternative_regions: true
+  preserve_coordinates_and_sequences: true
+  merge_or_deduplicate_records: false
+  rebuild_tree_splits_pairs_or_train: false

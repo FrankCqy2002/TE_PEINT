@@ -1,0 +1,13 @@
+schema_version: ltr10_evo2_batch_capacity_v1
+workflow: tests/2026-11-17_ltr10_evo2/config/workflow.yaml
+results: tests/2026-11-17_ltr10_evo2/results/batch_capacity
+batch_sizes: [4, 8, 16, 32, 64]
+examples_per_round: 256
+rounds: 3
+seed: 17
+warmup_steps: 2
+stress_steps: 2
+watchdog_minutes: 25
+minimum_free_mib_before_loading: 19000
+purpose: throughput_and_memory_only; disposable_weights; no_validation_or_test_selection
+training_batch_size_changed: false

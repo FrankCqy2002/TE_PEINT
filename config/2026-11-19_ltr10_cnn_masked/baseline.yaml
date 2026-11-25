@@ -1,0 +1,10 @@
+# User authorized a new joint-probability classical baseline, not CNN training.
+initial_rates: [0.1, 0.1]
+rate_bounds: [0.000001, 10.0]
+workers: 6
+maxiter: 100
+ftol: 0.000000001
+finite_difference_step: 0.00001
+chunksize: 32
+output: tests/2026-11-19_ltr10_cnn_masked/results/baseline_joint
+tracking: tests/2026-11-19_ltr10_cnn_masked/results/baseline_tracking

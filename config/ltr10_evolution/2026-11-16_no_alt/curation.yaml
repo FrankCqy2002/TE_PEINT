@@ -1,0 +1,11 @@
+schema_version: ltr10_acgt_no_alt_v1
+input: data/ltr10_evolution/processed/2026-11-16_acgt_only
+output: data/ltr10_evolution/processed/2026-11-16_no_alt
+policy:
+  excluded_chromosome_suffix: _alt
+  allowed_bases: ACGT
+  minimum_length: 200
+  retain_other_contigs: true
+  preserve_retained_records: true
+  merge_or_sequence_deduplicate: false
+  rebuild_tree_splits_pairs_or_train: false

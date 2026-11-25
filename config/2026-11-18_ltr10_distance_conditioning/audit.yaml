@@ -1,0 +1,16 @@
+source_config: tests/2026-11-18_ltr10_evo2_layer14/config/convergence.yaml
+checkpoints:
+  original: tests/2026-11-18_ltr10_evo2_layer14/model/checkpoints/convergence/full.pt
+  clean_target_only: tests/2026-11-18_ltr10_evo2_diagnosis/results/controlled_trial/clean_target_only.pt
+fold: validation
+pairs: 128
+selection_seed: 181118
+batch_size: 16
+mask_seed: 181119
+mask_rates: [0.0, 0.01, 0.05, 0.15, 0.30]
+distance_grid: [0.0, 0.005, 0.015, 0.05, 0.10, 0.30, 0.65]
+precision_comparison: [bfloat16, float32]
+gradient_pairs: 4
+maximum_minutes: 20
+train_weights: false
+test_used: false

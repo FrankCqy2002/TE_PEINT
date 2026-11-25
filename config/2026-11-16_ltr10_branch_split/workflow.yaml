@@ -1,0 +1,42 @@
+schema_version: ltr10_peint_branch_cherries_v1
+paths:
+  input: data/ltr10_evolution/processed/2026-11-16_no_alt
+  tree: data/ltr10_evolution/processed/2026-11-16_joint_tree
+  previous: data/ltr10_evolution/processed/2026-11-14_fragment_model
+  processed: data/ltr10_evolution/processed/2026-11-16_branch_split
+  results: tests/2026-11-16_ltr10_branch_split/results
+decisions:
+  primary_population: pooled_LTR10
+  outer_split: single_unrooted_edge_closest_to_20_percent_leaves
+  edge_tie_break: canonical_tip_bitset_ascending
+  edge_selection_uses: leaf_counts_only
+  pairing: PEINT_recursive_cherries_with_both_directions
+  pairing_roots: two_endpoints_of_removed_edge
+  pairing_child_order: input_Newick_order_then_original_parent
+  validation_unit: directed_transition_record
+  validation_policy: torch_random_split_of_eligible_development_transitions
+  reverse_directions_may_cross_train_validation: true
+  rejected_pairs: retain_database_records_without_repairing
+  prediction: observed_region_given_source_interval_distance_and_target_length
+  subfamily_labels: descriptive_only
+  weighting: equal_target_species_then_related_group_then_copy_then_partner
+  grouping: retained_known_and_95_percent_containment_edges_for_weights_only
+  nearest_training_similarity: exhaustive_query_global_target_local_unit_edit_distance_both_orientations
+  nearest_training_reference: copies_appearing_as_source_or_target_in_optimizer_training
+  train_models: false
+processing:
+  expected_copies: 15474
+  expected_species: 9
+  test_fraction: 0.20
+  validation_fraction_within_development: 0.15
+  minimum_shared_known_bases: 150
+  containment_identity_for_weighting: 0.95
+  seed: 20261114
+  threads: 6
+  selected_tree_occupancy: 0.20
+  sensitivity_occupancies: [0.50, 0.80]
+  distance_quantiles_for_diagnostics: [0, 0.25, 0.5, 0.75, 1]
+references:
+  peint_commit: cd145ec50e67f4cc526a8d556c3aca05d55012bd
+  pairing_source: https://github.com/songlab-cal/peint/blob/cd145ec50e67f4cc526a8d556c3aca05d55012bd/peint/datasets/_datasets.py
+  validation_source: https://github.com/songlab-cal/peint/blob/cd145ec50e67f4cc526a8d556c3aca05d55012bd/peint/datasets/_training.py

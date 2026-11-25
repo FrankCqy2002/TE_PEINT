@@ -1,0 +1,43 @@
+schema: cnn_peint_figure2_adaptation_v1
+model_config: tests/2026-11-19_ltr10_cnn_pretraining/config/workflow.yaml
+pretraining_checkpoint: tests/2026-11-19_ltr10_cnn_pretraining/results/convergence/pretraining/best.pt
+evolution_checkpoint: tests/2026-11-19_ltr10_cnn_pretraining/results/convergence/evolution/best.pt
+alignment: data/ltr10_evolution/processed/2026-11-16_joint_tree/joint_alignment.fa
+tips: data/ltr10_evolution/processed/2026-11-16_joint_tree/tips.tsv
+baseline_fit: tests/2026-11-19_ltr10_cnn_masked/results/baseline_joint/fit.json
+baseline_scores: tests/2026-11-19_ltr10_cnn_masked/results/baseline_joint/test_scores.tsv
+previous_cnn_scores: tests/2026-11-19_ltr10_cnn_pretraining/results/convergence/evolution/test_best.tsv
+output: tests/2026-11-23_cnn_peint_benchmarks/results
+inference:
+  device: cuda
+  precision: float32
+  batch_pairs: 8
+  cpu_threads: 4
+  seed: 17
+  allow_tf32: false
+  # The longest test fragments showed larger float32 batch-shape differences.
+  # Use double precision for batches exceeding the training sequence range.
+  float64_beyond_training_max_length: true
+distance_search:
+  # Shared search domain; no pair's reference distance seeds its estimate.
+  minimum_positive: 0.000001
+  upper_bound_training_max_multiplier: 2.0
+  positive_grid_points: 129
+  include_zero: true
+  local_refinement_rounds: 2
+  local_refinement_points: 9
+  dense_check_pairs: 16
+  dense_check_positive_grid_points: 513
+  objective: sum_forward_reverse_joint_NLL_including_END
+plot:
+  # Fixed doubling bins anchored to the existing training-distance median.
+  first_positive_edge_training_median_fraction: 0.0625
+  positive_bin_count: 11
+  bootstrap_replicates: 2000
+  bootstrap_unit: unordered_cherry_pair
+  seed: 17
+references:
+  paper: https://pmc.ncbi.nlm.nih.gov/articles/PMC12934657/
+  panel_a_code: https://github.com/songlab-cal/peint-paper/blob/main/figures/figure2_ll_eval_esmc.py
+  panel_b_code: https://github.com/songlab-cal/peint/blob/main/peint/time_mle/t_mle.py
+  accessed: '2026-11-23'

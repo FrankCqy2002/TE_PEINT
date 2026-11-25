@@ -1,0 +1,58 @@
+schema: paired_fosb_endpoint_constraint_v1
+model_config: tests/2026-11-19_ltr10_cnn_pretraining/config/workflow.yaml
+pretraining_checkpoint: tests/2026-11-19_ltr10_cnn_pretraining/results/convergence/pretraining/best.pt
+evolution_checkpoint: tests/2026-11-19_ltr10_cnn_pretraining/results/convergence/evolution/best.pt
+motif_models: src/te_evolution/ltr10c_evolution/config/frozen_grammar/motif_models.json
+source_manifest: tests/2026-11-22_p53_fosb_distance/results/source_manifest.jsonl
+tree: data/ltr10_evolution/processed/2026-11-16_joint_tree/selected_tree.nwk
+tree_tips: data/ltr10_evolution/processed/2026-11-16_joint_tree/tips.tsv
+selection: tests/2026-11-23_p53_fosb_paired_constraint/results/panel_manifest.jsonl
+output: tests/2026-11-23_p53_fosb_paired_constraint/results
+panel:
+  maximum_backgrounds: 12
+  selection: prefer_no_exact_or_RC_training_match_then_maximum_minimum_unrooted_tree_path_distance
+  initial_seed: lexicographically_smallest_sequence_sha256_within_preferred_exposure_tier
+  diversity: at_most_one_background_per_recorded_aggregation_group
+  anchor_choice: first_focal_anchor_then_site_by_native_coordinate_before_feasibility_testing
+  focal_feature: C00088
+  focal_model: FOSB.H14CORE.1.M.C
+  focal_spacing_inclusive: [34, 38]
+  p53_model: P53.H14CORE.0.P.B
+  alternative_spacing_bp: [60, 90]
+  geometries: [native, move_60, move_90, sham_60, sham_90]
+  p53_states: ['on', off1, off2, sham1, sham2]
+  relocation: swap_original_FOSB_11bp_block_with_destination_11bp_block_preserving_length_and_base_composition
+  relocation_destination: must_not_overlap_any_native_p53_or_FOSB_hit
+  relocation_sham: two_nonmotif_11bp_blocks_same_signed_separation_as_relocation_nearest_valid_common_translation
+  p53_off: two_distinct_minimum_SNP_count_designs_below_threshold_and_no_overlapping_p53_hit_in_any_geometry
+  p53_off_maximum_snps: 3
+  p53_off_tiebreak: lowest_selected_anchor_PWM_score_then_lexicographic_position_and_alternative
+  p53_sham: same_directed_substitutions_outside_all_p53_and_FOSB_hits_and_all_geometry_edit_blocks
+  p53_sham_tiebreak: nearest_selected_p53_center_then_position
+  control_status: background_edit_controls_not_asserted_biologically_neutral
+  training_exposed_supplement: false
+  fewer_than_maximum: retain_only_feasible_unmatched_distinct_groups_without_training_exposed_supplement
+distances:
+  values: [0.0018872799, 0.00568609525, 0.015437859, 0.04262823075, 0.11871146]
+  provenance: unchanged_previous_pilot_training_quantile_grid
+  units: estimated_substitutions_per_base_not_calendar_time
+inference:
+  device: cuda
+  precision: float64
+  attention_backend: math
+  allow_tf32: false
+  cpu_threads: 4
+  seed: 17
+  batch_size: 16
+  maximum_wall_seconds: 1800
+  source_encoding_cache: one_encoding_per_edited_source_context_reused_across_own_prefix_targets_and_distances
+  decoder_reference: each_candidate_own_prefix
+  random_masking: false
+  generation: false
+readouts:
+  primary: whole_target_log2_likelihood_reference_minus_single_FOSB_mutant_including_END
+  mutation_classes: PWM_delta_negative_weakening_zero_preserving_positive_strengthening
+  p53_effect: intact_penalty_minus_disrupted_penalty
+  sham_adjusted_p53_effect: matched_background_SNP_penalty_minus_disrupted_penalty
+  spacing_effect: p53_effect_at_native_minus_p53_effect_at_alternative_spacing
+  inference_population: selected_backgrounds_descriptive_no_population_p_values

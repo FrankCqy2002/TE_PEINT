@@ -1,0 +1,16 @@
+schema: cnn_figure2_full_sequence_v2
+main_panel_a:
+  probability: joint_observed_target_sequence_and_termination
+  metric: joint_bits_per_DNA_base
+  lower_is_better: true
+  models: [CNN, JC69 + indels]
+  include_all_target_DNA_bases: true
+  include_termination: true
+  condition_on_target_length: false
+  aggregation: total_joint_bits_divided_by_total_target_DNA_bases
+  termination_meaning: end_of_observed_segment
+  source_scores: existing_frozen_test_scores
+  figure_stem: cnn_figure2ab_complete_sequence
+diagnostics:
+  preserve_shared_aligned_site_comparison: true
+  complete_sequence_fixed_distance_control: true

@@ -1,0 +1,54 @@
+# Scientific input and output stores. Track the processing entry points.
+/results/
+/data/*
+!/data/README.md
+!/data/ltr10_evolution/
+!/data/ltr10_primates/
+!/data/evo2/
+/data/ltr10_evolution/*
+/data/ltr10_primates/*
+/data/evo2/*
+!/data/*/processing
+!/data/*/README.md
+
+# Python and host-local tools
+.venv*
+.historical-envs/
+.cache/
+.python/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+/.agents/
+/.codex/
+/.aws/
+.env
+.env.*
+*.netrc
+wandb/
+*.log
+
+# Avoid accidental staging of common binary or bulk scientific files elsewhere.
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.npz
+*.npy
+*.parquet
+*.bigWig
+*.bw
+*.bam
+*.cram
+*.fa.gz
+*.fasta.gz
+*.fastq.gz
+*.h5
+*.hdf5
+*.so
+
+# Relative links to local conversion fixtures used by the original loader.
+!/script/2026-11-13_ltr10_evolution/model/borzoi_prefix.npz
+!/script/2026-11-13_ltr10_evolution/model/borzoi_tf_reference.npz

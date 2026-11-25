@@ -1,0 +1,61 @@
+schema: all_source_fosb_distance_response_v1
+model_config: tests/2026-11-19_ltr10_cnn_pretraining/config/workflow.yaml
+pretraining_checkpoint: tests/2026-11-19_ltr10_cnn_pretraining/results/convergence/pretraining/best.pt
+evolution_checkpoint: tests/2026-11-19_ltr10_cnn_pretraining/results/convergence/evolution/best.pt
+motif_models: src/te_evolution/ltr10c_evolution/config/frozen_grammar/motif_models.json
+current_features: src/motif_grammar/spacing/2026-11-22_renormalized_mask_smoothing/results/features/unified_features.tsv
+selection: tests/2026-11-22_p53_fosb_distance/results/source_manifest.jsonl
+output: tests/2026-11-22_p53_fosb_distance/results
+panel:
+  focal_feature: C00088
+  focal_model: FOSB.H14CORE.1.M.C
+  focal_width: 11
+  focal_spacing_inclusive: [34, 38]
+  focal_orientation_relative_to_p53: direct
+  focal_threshold_strictly_greater_than: 4.892665
+  p53_model: P53.H14CORE.0.P.B
+  p53_threshold_strictly_greater_than: 1.0196100000000001
+  p53_threshold_provenance: unchanged_from_previous_evolution_pilots_not_human_atlas_anchor_ascertainment
+  folds: [train, validation, test]
+  subfamilies: all_curated_LTR10
+  sources: every_qualifying_original_model_source_crop
+  deduplication: exact_DNA_once_for_inference_preserve_all_row_and_copy_provenance
+  anchors_and_sites: retain_every_qualifying_site_mean_within_source_before_aggregation
+  require_observed_paired_target: false
+  full_copy_scan: eligibility_audit_only_neural_inference_uses_original_crops
+distances:
+  values: [0.0018872799, 0.00568609525, 0.015437859, 0.04262823075, 0.11871146]
+  provenance: unchanged_previous_pilot_grid_from_5_25_50_75_95_percentiles_of_4542_eligible_positive_training_rows
+  units: estimated_substitutions_per_base_not_calendar_time
+inference:
+  device: cuda
+  precision: float64
+  attention_backend: math
+  allow_tf32: false
+  cpu_threads: 4
+  seed: 17
+  maximum_wall_seconds: 1800
+  source_encoding_cache: one_encoding_per_unique_source_reused_across_distances
+  decoder_reference: unchanged_original_source_prefix
+  random_masking: false
+  generation: false
+  full_forward_checks: every_source_at_smallest_and_largest_distance
+controls:
+  same_motif: all_native_direct_FOSB_hits_within_plus_minus250_outside34_to38_around_same_p53
+  nonoverlap: controls_disjoint_from_p53_and_all_focal_FOSB_sites_for_that_anchor
+  other_partner: current_TEAD19_C00445_direct80_to84_around_same_p53_when_available_and_nonoverlapping
+  required_for_focal_inclusion: false
+  neutral_status: comparators_not_assumed_biologically_neutral
+readouts:
+  primary: change_in_original_motif_word_bits_per_base_using_original_ACGT_END_probabilities
+  complementary: expected_PWM_score_using_DNA_conditional_next_base_probabilities
+  end: report_separately
+  interpretation: conditional_letter_support_at_fixed_geometry_not_marginal_motif_or_spacing_survival
+aggregation:
+  primary: equal_connected_related_group_mean_after_mean_over_unique_sources_after_mean_over_focal_sites
+  related_groups: connect_recorded_groups_bridged_by_exact_or_reverse_complement_source_DNA
+  exposure: separate_training_exact_or_RC_exposed_and_no_exact_or_RC_training_match_in_either_role
+  comparisons: same_anchor_then_source_then_related_group
+  bootstrap_draws: 5000
+  bootstrap_seed: 17
+  intervals: descriptive_pointwise_group_bootstrap_not_independent_phylogenetic_replication

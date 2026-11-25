@@ -1,0 +1,6 @@
+# Synthetic software correctness only; never use these outputs as benchmark scores.
+seed: 211
+steps: 30
+learning_rate: 0.0003
+cpu_threads: 4
+minimum_loss_drop: 0.1

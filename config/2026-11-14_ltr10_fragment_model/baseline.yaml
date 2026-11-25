@@ -1,0 +1,12 @@
+model: JC69_with_geometric_insertions_and_independent_deletions
+conditioning: exact_observed_target_length
+insertion_base_frequencies: [0.25, 0.25, 0.25, 0.25]
+initial_insertion_rate: 0.1
+initial_deletion_rate: 0.1
+optimizer: L-BFGS-B
+rate_lower_bound: 0.000001
+rate_upper_bound: 10.0
+finite_difference_step: 0.001
+optimizer_ftol: 0.0000001
+selection: fixed_seed_weighted_training_pairs_with_replacement_known_DNA_only
+note: numerical_rate_bounds_are_reported_if_active_not_biological_estimates

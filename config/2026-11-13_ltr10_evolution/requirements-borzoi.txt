@@ -1,0 +1,4 @@
+# Separate CPU extraction environment: Python 3.10 or 3.11, not the training venv.
+tensorflow-cpu==2.15.1
+h5py>=3.8,<4
+numpy>=1.23.5,<2

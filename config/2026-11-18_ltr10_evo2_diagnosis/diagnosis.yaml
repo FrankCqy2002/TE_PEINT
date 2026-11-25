@@ -1,0 +1,179 @@
+schema_version: ltr10_evo2_uniform_shuffled_trial_v1
+paths:
+  copies: data/ltr10_evolution/processed/2026-11-16_no_alt/copies.jsonl
+  split: data/ltr10_evolution/processed/2026-11-16_branch_split
+  checkpoint: data/evo2/raw/weights/074097e9dc788e8bfe045d6495b9f6153a7c6bfc/evo2_7b_base.pt
+  results: tests/2026-11-18_ltr10_evo2_diagnosis/results
+  checkpoints: tests/2026-11-18_ltr10_evo2_diagnosis/model
+scope:
+  prediction_benchmark: true
+  single_mutation_sensitivity: false
+  generation: false
+  interactions_and_sequence_organization: false
+  reliability_and_biological_relevance: false
+  calibrated_constraint: false
+  reason: User specified ordinary PEINT-style shuffled training for the next run.
+    Prepared separately; current balanced run continues.
+  full_training_authorized: false
+model:
+  widths:
+  - 256
+  heads_by_width:
+    128: 4
+    256: 8
+  encoder_layers: 2
+  decoder_layers: 2
+  feedforward_multiplier: 4
+  dropout: 0.1
+  source_mask_probability: 0.15
+  distance_frequency_start: 1.0e-05
+  distance_frequency_stop: 0.25
+  distance_units: substitutions_per_base_without_rescaling
+  distance_embedding: PEINT_geometric_sin_cos_decoder_only
+  source_representation: frozen_evo2_single_nucleotide_intermediate_features
+  raw_source_nucleotide_path: false
+  source_target_layer_pairing: true
+  output_alphabet: ACGT
+  length_conditioning: observed_target_length_log1p
+  source_region_indicator: learned_binary_embedding
+  source_mask_character: N
+  source_padding: right_pad_native_tokens_before_Evo2_to_batch_maximum; zero_and_mask_padded_features_after_encoding
+  evo2:
+    name: evo2_7b_base
+    repository: arcinstitute/evo2_7b_base
+    revision: 074097e9dc788e8bfe045d6495b9f6153a7c6bfc
+    checkpoint_sha256: d8a0e775a5d849921b8725837c6a3cbc71fa15e712f4189a2ed52ef955aad29b
+    source_commit: 53f195997257c56c00e5ef8d33a54f5baad143a6
+    feature_layer: blocks.14.mlp.l3
+    feature_execution: stop_at_feature
+    feature_width: 4096
+    max_context: 8192
+    use_kernels: false
+    feature_layer_choice: User-approved midpoint trial; not selected using test scores
+    frozen: true
+    padding_mode: batch_right
+    prepend_bos: false
+    execution_mode: full_gpu
+    execution_reason: GPU capacity became available; keep the frozen BF16 model resident
+      for a representative training runtime. Reverify the native path.
+train:
+  seed: 17
+  prepared_but_deferred_seeds:
+  - 29
+  - 43
+  batch_size: 16
+  length_bucket_size: null
+  learning_rate: 0.0003
+  weight_decay: 0.01
+  clip_norm: 1.0
+  precision: bfloat16
+  cpu_threads: 4
+  width_screen_target_tokens: 5000000
+  validation_interval_tokens: 5000000
+  objective: mean_per_example_target_CE_plus_mean_per_example_masked_source_CE
+  sampling: uniform_pairs_shuffled_without_replacement
+  checkpoint_selection: clean_source_balanced_validation_bits_per_base
+  validation_masking: none_for_checkpoint_selection
+  selected_width: 256
+  convergence:
+    metric: clean_source_balanced_validation_bits_per_base
+    minimum_improvement_bits_per_base: 0.0001
+    lr_plateau_validations: 5
+    lr_reduction_factor: 0.5
+    minimum_learning_rate: 3.0e-06
+    final_plateau_validations: 10
+    fixed_token_ceiling: null
+  drop_last: false
+  epoch_definition: one complete shuffled pass through all training pairs
+pilot:
+  steps: 96
+  validation_pairs: 128
+  overfit_steps: 64
+  overfit_batch_size: 4
+  watchdog_minutes: 25
+  numerical_verification_minutes: 15
+padding_benchmark:
+  balanced_batches: 32
+  native_score_batches: 8
+  seed: 17
+  native_mean_loss_absolute_tolerance_bits: 0.01
+  tolerance_reason: Engineering regression guard for the execution change, not a claim
+    of biological equivalence; also compare paired-prediction pilot outcomes.
+feature_execution_benchmark:
+  examples_per_round: 256
+  rounds: 3
+  seed: 17
+  warmup_steps: 2
+  numerical_batches: 8
+  feature_equality: bitwise
+  gradient_relative_tolerance: 1.0e-05
+  gradient_absolute_tolerance: 1.0e-06
+  full_forward_pilot: tests/2026-11-17_ltr10_evo2/results/batch16/pilot.json
+budget:
+  measured_runtime_multiplier: 1.5
+  full_training_compute_budget: train_to_validation_convergence_authorized_after_runtime_estimate
+  fixed_training_token_ceiling: null
+  maximum_wall_hours: null
+baseline:
+  fit_pairs: 256
+  maxiter: 30
+  workers: 6
+  initial_rates:
+  - 0.1
+  - 0.1
+  rate_bounds:
+  - 1.0e-06
+  - 10.0
+  ftol: 1.0e-07
+  finite_difference_step: 0.001
+mutations:
+  panel_size: 12
+  selection: hash_order_round_robin_target_species_with_one_direction_per_cherry
+  selection_seed: 17
+  score: full_target_log_probability_change_given_fixed_partner_and_distance
+  batch_size: 16
+  checkpoint: full
+  neutral_background: null
+wandb:
+  mode: null
+  project: null
+  entity: null
+  base_url: null
+  group: ltr10-2026-11-18-evo2-diagnosis
+  init_timeout_seconds: 45
+execution:
+  verified_pilot: tests/2026-11-18_ltr10_evo2_shuffled/results/pilot/pilot.json
+  verified_pilot_config: tests/2026-11-18_ltr10_evo2_shuffled/config/workflow.yaml
+  minimum_free_gpu_mib: 19000
+  gpu_wait_minutes: 30
+  progress_interval_steps: 100
+  preflight_attempts: 3
+  initialization: fresh_seed_17_no_pilot_weights
+  variants:
+  - full
+  automatic_test_scoring: true
+  next_run_status: prepared_not_launched; requires next-run pilot and explicit start
+    instruction
+reporting:
+  test_interval_epoch_equivalents: 10
+  epoch_definition: one complete shuffled pass; training_pair_draws / training_manifest_row_count
+  checkpoint: current_training_weights
+  source_masking: false
+  test_used_for_training_decisions: false
+  preserve_rng_and_module_modes: true
+  test_failure_policy: record_error_and_continue_training
+evaluation:
+  aggregation: equal_target_species_then_related_group_then_copy
+  changed_for_next_run: false
+diagnosis:
+  stopped_experiment: tests/2026-11-18_ltr10_evo2_layer14
+  checkpoint: tests/2026-11-18_ltr10_evo2_layer14/model/checkpoints/convergence/full.pt
+  subset_seed: 11018
+  pairs_per_fold: 256
+  probe_bases_per_sequence: 64
+  probe_epochs: 30
+  probe_batch_size: 1024
+  probe_learning_rate: 0.003
+  attention_pairs_per_fold: 32
+  maximum_minutes: 25
+  test_use: posthoc_diagnostics_only_not_training_or_probe_selection

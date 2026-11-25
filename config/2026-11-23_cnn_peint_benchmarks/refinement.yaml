@@ -1,0 +1,7 @@
+schema: cnn_distance_numerical_refinement_v1
+base_config: tests/2026-11-23_cnn_peint_benchmarks/config/benchmark.yaml
+rounds: 4
+points_per_round: 9
+reason: Resolve a sharp likelihood peak detected by the post-scoring audit.
+selection: all_1506_pairs_without_reference_distance_initialization
+reuse: saved_common_global_grid_for_every_pair

@@ -1,0 +1,11 @@
+pilot_config: tests/2026-11-22_p53_aggregation_pilot/config/pilot.yaml
+reference_maps: tests/2026-11-22_p53_aggregation_pilot/results/maps
+selection_rule: shortest_middle_longest_source_in_existing_panel
+modes:
+  - {name: double_batch16, precision: float64, batch: 16, attention: math}
+  - {name: double_batch64, precision: float64, batch: 64, attention: math}
+  - {name: single_batch16, precision: float32, batch: 16, attention: math}
+  - {name: single_batch64, precision: float32, batch: 64, attention: math}
+  - {name: single_fused_batch64, precision: float32, batch: 64, attention: default}
+cpu_threads: 4
+tf32: false

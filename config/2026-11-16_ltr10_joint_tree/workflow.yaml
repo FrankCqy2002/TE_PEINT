@@ -1,0 +1,30 @@
+schema_version: ltr10_revised_joint_tree_v1
+paths:
+  input: data/ltr10_evolution/processed/2026-11-16_no_alt
+  processed: data/ltr10_evolution/processed/2026-11-16_joint_tree
+  results: tests/2026-11-16_ltr10_joint_tree/results
+  previous: data/ltr10_evolution/processed/2026-11-14_fragment_model
+  mafft: data/software/mafft_ltr10/mafft-linux64/mafft.bat
+  fasttree: data/software/fasttree_ltr10/FastTree
+decisions:
+  tree_policy: joint_fragment_tree_with_reported_uncertainty
+  primary_population: all_retained_LTR10
+  subfamily_labels: descriptive_metadata_only
+  missing_fragment_ends: missing_information
+  root: unrooted_no_ancestral_direction
+  train_models: false
+processing:
+  threads: 6
+  seed: 20261114
+  occupancy_sensitivity: [0.2, 0.5, 0.8]
+  selected_tree_occupancy: 0.2
+  diagnostic_sample_pairs: 2000
+  expected_copies: 15474
+  expected_species: 9
+  minimum_length: 200
+rationale:
+  alignment: fresh_MAFFT_FFT_NS_2_on_revised_DNA
+  tree: fresh_FastTree_GTR_CAT20_topology_with_Gamma20_branch_rescaling
+  thresholds_threads_seed: unchanged_from_previous_joint_tree_protocol
+  comparison_to_previous_tree: diagnostics_only_on_identical_retained_copy_IDs
+  pair_sample: fixed_seed_random_pairs_for_distance_sensitivity_not_training_pairs

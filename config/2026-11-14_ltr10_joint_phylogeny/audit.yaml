@@ -1,0 +1,15 @@
+input: data/ltr10_evolution/processed/2026-11-14_v3
+output: data/ltr10_evolution/processed/2026-11-14_joint_phylogeny
+results: tests/2026-11-14_ltr10_joint_phylogeny/results
+mafft: data/software/mafft_ltr10/mafft-linux64/mafft.bat
+fasttree: data/software/fasttree_ltr10/FastTree
+iqtree: data/software/iqtree-2.4.0-Linux-intel/bin/iqtree2
+threads: 6
+seed: 20261114
+occupancy_thresholds: [0.2, 0.5, 0.8]
+representatives: 256
+support_threshold: 0.95
+deep_split_min_tips: 50
+pair_sample_size: 5000
+iqtree_bootstraps: 1000
+iqtree_alrt: 1000

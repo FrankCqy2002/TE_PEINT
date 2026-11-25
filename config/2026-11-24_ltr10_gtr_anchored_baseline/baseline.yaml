@@ -1,0 +1,30 @@
+# Frozen before fitting or scoring; all ten parameters use training pairs only.
+dataset_config: tests/2026-11-19_ltr10_cnn_pretraining/config/workflow.yaml
+substitution_model: GTR
+mean_substitution_rate: 1.0
+exchangeability_order: [AC, AG, AT, CG, CT, GT]
+fixed_exchangeability: GT
+arithmetic: full_log_space_no_scaled_probability_path
+# Training-only warm start; initial scaled-arithmetic fit and failure receipt
+# are preserved. Recheck/refine convergence under exact log-space likelihood.
+warm_start_fit: tests/2026-11-24_ltr10_gtr_anchored_baseline/results/scaled_arithmetic_attempt/fit/fit.json
+initial_exchangeabilities: [0.981119837823611, 5.991380775878231, 0.5385863224923197, 1.5332151675669654, 4.153582583074247, 1.0]
+initial_frequencies: [0.2571017874775616, 0.2492624628869029, 0.1828845078535578, 0.3107512417819777]
+initial_indel_rates: [0.18184945141307932, 0.21045214636400378]
+insertion_frequencies: [0.25, 0.25, 0.25, 0.25]
+boundary_conditioning: first_and_last_bases_are_aligned_anchors
+target_length_conditioning: false
+distance: unchanged_raw_tree_path_length
+objective: mean_per_pair_joint_NLL_divided_by_target_DNA_length_plus_one
+optimizer:
+  method: L-BFGS-B
+  maxiter: 200
+  ftol: 1.0e-10
+  gtol: 1.0e-7
+  relative_rate_bounds: [0.001, 1000.0]
+  frequency_logit_bounds: [-10.0, 10.0]
+  indel_rate_bounds: [0.000001, 10.0]
+workers: 6
+wandb:
+  group: ltr10-2026-11-24-gtr-anchored-baseline
+  init_timeout_seconds: 45

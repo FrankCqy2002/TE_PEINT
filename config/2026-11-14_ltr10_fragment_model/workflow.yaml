@@ -1,0 +1,119 @@
+schema_version: ltr10_fragments_training_v1
+paths:
+  input: data/ltr10_evolution/processed/2026-11-14_annotation_min200
+  historical: data/ltr10_evolution/processed/2026-11-14_v3
+  processed: data/ltr10_evolution/processed/2026-11-14_fragment_model
+  results: tests/2026-11-14_ltr10_fragment_model/results
+  checkpoint: data/ltr10_evolution/raw/borzoi/model0_best.h5
+  convolution_verification: test/2026-11-13_ltr10_evolution/results/convolution_revision/verification.json
+  mafft: data/software/mafft_ltr10/mafft-linux64/mafft.bat
+  fasttree: data/software/fasttree_ltr10/FastTree
+  iqtree: data/software/iqtree-2.4.0-Linux-intel/bin/iqtree2
+  checkpoints: tests/2026-11-14_ltr10_fragment_model/model/checkpoints
+decisions:
+  primary_population: all_LTR10
+  source_context: LTR_sequence_only
+  fragment_ends: uncertain_observation_boundaries_not_biological_deletions
+  evaluation: same_known_DNA_reliable_overlap_subset_for_every_model
+  weighting: equal_target_species_then_related_target_group
+  subfamily_labels: descriptive_metadata_only
+  orthology: optional_grouping_evidence_not_admission_requirement
+  window_length_conditioning: approved
+  fragment_objective: observed_region_given_source_interval_distance_and_target_length
+  biological_length_prediction: deferred
+  no_partner_policy: retain_in_database_without_pair_training_report_search_coverage
+  # User decision, 2026-11-15: the forthcoming training campaign must take <12 h.
+  # These are exclusive upper bounds, shared across the pilot and all runs.
+  compute_budget_gpu_hours: 12
+  compute_budget_wall_hours: 12
+  compute_budget_bound: exclusive
+  compute_budget_scope: pilot_baseline_fit_all_models_all_seeds_and_evaluation
+  pilot_budget_minutes: 30
+  pilot_budget_bound: exclusive
+  tree_policy: joint_fragment_tree_with_reported_uncertainty
+  numerical_protocol_finalized: true
+  protocol_authorization: user_start_training_with_recorded_evidence_based_settings
+processing:
+  threads: 6
+  seed: 20261114
+  retrieval:
+    task: megablast
+    word_size: 16
+    minimum_identity_percent: 90
+    evalue: 1.0e-10
+    maximum_targets: 1000000
+  containment_identity_sensitivity: [0.95, 0.98, 0.99]
+  occupancy_sensitivity: [0.2, 0.5, 0.8]
+  independent_tree_representatives: 256
+  iqtree_bootstraps: 1000
+  iqtree_alrt: 1000
+  pair_shared_base_sensitivity: [100, 150, 200]
+  pair_distance_relative_spread_sensitivity: [0.1, 0.2, 0.3]
+  candidates_per_source: 16
+  split_fractions: [0.8, 0.1, 0.1]
+  selected_containment_identity: 0.95
+  # Retain the most columns among the existing, audited 20/50/80% trees.
+  selected_tree_occupancy: 0.2
+  selected_min_shared_bases: 150
+  distance_stability_policy: diagnostic_only
+  selected_distance_relative_spread: null
+model:
+  d_model: 128
+  encoder_layers: 2
+  decoder_layers: 2
+  heads: 4
+  feedforward: 512
+  dropout: 0.1
+  feature_channels: 3712
+  max_trainable_parameters: 1500000
+  borzoi_frozen: true
+  borzoi_padding: zero_vectors_outside_observed_LTR
+  unknown_DNA_encoding: uniform_four_channel_vector_and_unknown_token
+  output_alphabet: ACGT
+  source_region_indicator: learned_binary_embedding
+  target_length_encoding: log1p_observed_bases
+  feature_gate_initial_logit: -2.0
+  target_unknown_loss: mask_unknown_positions_not_exact_missing_base_marginal
+train:
+  enabled: true
+  learning_rate: 0.0003
+  weight_decay: 0.01
+  clip_norm: 1.0
+  batch_size: 4
+  seeds: [17, 29, 43]
+  target_token_budget: 100000000
+  validation_interval_tokens: 10000000
+  pilot_steps: 256
+  pilot_validation_pairs: 256
+  pilot_overfit_steps: 128
+  early_stopping_validations: 5
+  length_bucket_size: 64
+  feature_cache_memory_entries: 128
+  precision: float32
+  cpu_threads: 4
+  generation_pairs: 16
+  generation_samples_per_pair: 3
+  baseline_fit_pairs: 256
+  baseline_fit_maxiter: 30
+  device: cuda
+  allow_cpu_fallback: false
+  wandb_mode: online
+rationale:
+  architecture_and_optimizer: inherited_from_original_user_specification_and_verified_v3
+  seed_and_split_fractions: inherited_from_previous_protocol_no_outcome_search
+  sensitivities: diagnostic_grid_not_approved_admission_thresholds
+  candidate_limit: bounded_audit_search_not_proof_of_no_partner_in_complete_collection
+  near_identity: shorter_sequence_containment_replaces_whole_copy_identity
+  padding: derived_from_receptive_field_and_stride_geometry_no_native_genome_read
+  unknown_encoding: deterministic_ambiguity_representation_not_imputed_genomic_DNA
+  trees: GTR_CAT20_topology_with_Gamma20_branch_rescaling_not_GTR_G4
+  primary_claim: related_observed_sequence_prediction_not_ancestry_fitness_or_complete_length
+  compute_budget: user_selected_less_than_12_hours_total_not_per_run
+  pilot_budget: user_selected_less_than_30_minutes_within_total_budget
+  selected_tree: widest_existing_mask_preserves_all_15615_fragment_records
+  tree_uncertainty: user_accepts_joint_tree_without_requiring_alignment_agreement
+  containment_threshold: lowest_tested_threshold_prevents_all_retrieved_95_percent_cross_fold_links
+  shared_bases: previously_audited_150_base_overlap_balances_fragment_coverage_and_information
+  distance_stability: report_uncertainty_without_an_additional_admission_threshold
+  pilot_steps: bounded_real_data_learning_and_runtime_check_not_a_convergence_claim
+  full_token_budget: initial_100M_per_run_with_validation_stopping_and_campaign_deadline

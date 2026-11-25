@@ -1,0 +1,9 @@
+training_config: tests/2026-11-18_ltr10_evo2_shuffled/config/convergence.yaml
+checkpoint_selection: latest_restart_checkpoint
+checkpoint_name: full_last.pt
+fold: test
+expected_pairs: 3012
+expected_target_bases: 1428288
+minimum_free_gpu_mib: 19000
+classical_summary: tests/2026-11-17_ltr10_constraint_model/results/benchmark/classical_summary.json
+wandb_group: ltr10-2026-11-19-latest-checkpoint-test

@@ -1,0 +1,91 @@
+schema_version: 1
+focal_subfamily: LTR10C
+paths:
+  legacy: data/raw/ltr10_primates
+  references: data/raw/references
+  processed: data/processed/2026-11-13_pilot
+  membership: config/ltr10_membership.v1.yaml
+  boundary_reviews: data/raw/pilot_sources/boundary_reviews.tsv
+  context_sequences: data/raw/pilot_sources/source_contexts.json
+  borzoi_prefix: model/borzoi_prefix.npz
+  borzoi_verification: model/borzoi_verification.json
+  features: data/processed/2026-11-13_pilot/features
+  checkpoints: model/checkpoints
+  mafft: ../../data/software/mafft_ltr10/mafft-linux64/mafft.bat
+  iqtree: ../../data/software/iqtree-2.4.0-Linux-intel/bin/iqtree2
+prepare:
+  candidate_flank: 32
+  min_length: 100
+  max_length: 3000
+  min_consensus_coverage: 0.9
+  min_consensus_identity: 0.65
+  ambiguous_score_margin: 0.02
+  require_reviewed_boundaries: true
+  require_orthology: true
+split:
+  seed: 20261113
+  fractions:
+  - 0.8
+  - 0.1
+  - 0.1
+  near_identity_threshold: 0.98
+tree:
+  method: iqtree
+  model: GTR+G4
+  threads: 2
+  seed: 20261113
+  min_sequences: 4
+  min_aligned_bases: 200
+  min_pair_coverage: 0.6
+  min_pair_identity: 0.65
+  transductive_distance_labels: true
+pairs:
+  seed: 20261113
+  partners_per_source: 4
+  max_distance: 0.5
+  distance_bins:
+  - 0.0
+  - 0.02
+  - 0.1
+  - 0.5
+  same_subfamily_only: true
+  evaluation_within_insertion_block_only: true
+model:
+  d_model: 128
+  encoder_layers: 2
+  decoder_layers: 2
+  heads: 4
+  feedforward: 512
+  dropout: 0.1
+  feature_channels: 512
+  max_trainable_parameters: 1500000
+train:
+  seeds:
+  - 17
+  - 29
+  - 43
+  learning_rate: 0.0003
+  weight_decay: 0.01
+  clip_norm: 1.0
+  batch_size: 4
+  target_token_budget: 2000000
+  validation_interval_steps: 100
+  cpu_threads: 4
+  device: auto
+  bucket_size: 128
+  pilot_steps: 3
+  pilot_max_pairs: 12
+  aggregation: equal_subfamily_then_insertion_group_then_pair
+benchmark:
+  bootstrap_replicates: 1000
+  bootstrap_seed: 20261113
+  generation_source_limit: 12
+  samples_per_condition: 3
+  generation_max_length: 1500
+  generation_temperature: 1.0
+  generation_seed: 709
+  distance_perturbations:
+  - 0.0
+  - 0.5
+  - 2.0
+  primary: M1_minus_M2_bits_per_target_base

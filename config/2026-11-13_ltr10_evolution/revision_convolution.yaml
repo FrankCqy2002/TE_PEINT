@@ -1,0 +1,33 @@
+# Design and verification configuration, not a runnable training configuration.
+status: encoder_verification_and_data_redesign
+supersedes_for_future_work: benchmark.yaml
+focal_subfamily: LTR10C
+borzoi:
+  kind: frozen_full_convolutional_tower
+  checkpoint: data/raw/borzoi/model0_best.h5
+  checkpoint_sha256: 7661c8d8541ae39293b1bf25392a4ec7b97b76114be5ddf82764644c3094eb9f
+  use_pretrained_attention: false
+  normalization: frozen_checkpoint_batch_statistics
+  activation: checkpoint_approximate_gelu
+  native_flank_bp: 512
+  taps: [conv1d_3, conv1d_5, conv1d_6]
+  feature_channels: 3712
+  retain_nucleotide_path: true
+  source_only: true
+data_revision:
+  candidate_inventory: all_allowlisted_records_before_orthology_filtering
+  copy_boundary_review_independent_of_tree_minimum: true
+  consensus_internal_deletions_are_not_missing_ends: true
+  unresolved_orthology: retain_in_inventory_and_reassess_grouping
+  same_subfamily_paralogs: evaluate_alignment_and_distance_suitability
+  fully_observed_targets_and_supported_eos_required: true
+  ambiguous_or_censored_ends: unresolved_not_silently_admitted
+  new_split_and_pair_manifests_required: true
+  audit_native_context_overlap_across_folds: true
+before_full_training:
+  - revised_copy_boundary_and_homology_review
+  - report_counts_and_remaining_exclusions_by_family_and_species
+  - verify_new_feature_cache_coordinates_and_checkpoint_agreement
+  - verify_online_wandb
+  - real_data_pilot_and_report_settings
+  - define_validation_convergence_and_focal_exposure_comparison
